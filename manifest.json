@@ -1,11 +1,11 @@
 {
-  "name": "五大聯賽數據分析中心",
-  "short_name": "五大聯賽分析",
+  "name": "K-Sucess 五大聯賽數據分析",
+  "short_name": "K-Sucess",
   "description": "五大聯賽 21 季歷史數據、即將賽程、全/半場入球與角球 Poisson 統計分析工具",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#07111a",
-  "theme_color": "#10b981",
+  "background_color": "#1f1f1f",
+  "theme_color": "#126e51",
   "icons": [
     {
       "src": "icon-192.png",
