@@ -235,3 +235,53 @@ def twilio_webhook(Body: Optional[str] = Form(default="")):
     reply = handle_query(Body or "")
     twiml = f'<?xml version="1.0" encoding="UTF-8"?><Response><Message>{_xml_escape(reply)}</Message></Response>'
     return PlainTextResponse(content=twiml, media_type="application/xml")
+
+import requests
+from fastapi import Request
+
+TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+PUBLIC_URL = os.environ.get("RENDER_EXTERNAL_URL", "https://keith-bot.onrender.com").rstrip("/")
+
+
+def send_telegram_message(chat_id: int, text: str):
+    if not TELEGRAM_BOT_TOKEN:
+        return
+    url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage"
+    try:
+        requests.post(
+            url,
+            json={"chat_id": chat_id, "text": text, "parse_mode": "Markdown"},
+            timeout=15,
+        )
+    except Exception as e:
+        print(f"[TG ERROR] {e}")
+
+
+@app.on_event("startup")
+def register_telegram_webhook():
+    if not TELEGRAM_BOT_TOKEN:
+        print("[TG] TELEGRAM_BOT_TOKEN not set; skipping webhook setup.")
+        return
+    wh_url = f"{PUBLIC_URL}/telegram"
+    api_url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/setWebhook"
+    try:
+        r = requests.post(api_url, json={"url": wh_url}, timeout=15)
+        print(f"[TG] setWebhook -> {wh_url} | status={r.status_code} | {r.text}")
+    except Exception as e:
+        print(f"[TG] setWebhook error: {e}")
+
+
+@app.post("/telegram")
+async def telegram_webhook(request: Request):
+    data = await request.json()
+    msg = data.get("message") or data.get("edited_message") or {}
+    chat = msg.get("chat") or {}
+    chat_id = chat.get("id")
+    text = (msg.get("text") or "").strip()
+    if not chat_id:
+        return {"ok": True}
+    if text.startswith("/start"):
+        text = "指令"
+    reply = handle_query(text)
+    send_telegram_message(chat_id, reply)
+    return {"ok": True}
