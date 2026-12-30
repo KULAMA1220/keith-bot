@@ -4,7 +4,7 @@
   "description": "五大聯賽 21 季歷史數據、即將賽程、全/半場入球與角球 Poisson 統計分析工具",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#1f1f1f",
+  "background_color": "#161c19",
   "theme_color": "#126e51",
   "icons": [
     {
